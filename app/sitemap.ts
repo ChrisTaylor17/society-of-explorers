@@ -24,6 +24,7 @@ const publicRoutes: Array<{
   { path: '/circles/path', changeFrequency: 'monthly', priority: 0.6 },
   { path: '/circles/host', changeFrequency: 'monthly', priority: 0.5 },
   { path: '/circles/norms', changeFrequency: 'monthly', priority: 0.5 },
+  { path: '/open-model-lab', changeFrequency: 'monthly', priority: 0.5 },
 ];
 
 export default function sitemap(): MetadataRoute.Sitemap {
