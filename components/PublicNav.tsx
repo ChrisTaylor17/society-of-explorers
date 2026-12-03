@@ -4,6 +4,8 @@ import Link from 'next/link';
 import { getMemberSession } from '@/lib/auth/getSession';
 import AccountSignOut from '@/components/AccountSignOut';
 import { subscribeAuthProviderChanges } from '@/lib/auth/providerSelection';
+import { isSocialAppEnabled } from '@/lib/social/flag';
+import { insertSocialNav } from '@/lib/social/nav';
 
 const gold = '#c9a84c';
 const parchment = '#E8DCC8';
@@ -40,9 +42,9 @@ const NAV_GROUPS = [
   { label: 'Separate destination', note: 'Atlas opens a different website.', hrefs: ['https://prompts-mvp.vercel.app'] },
 ];
 
-function PrimaryLinks({ onNavigate }: { onNavigate?: () => void }) {
+function PrimaryLinks({ links, onNavigate }: { links: Array<{ l: string; h: string; note?: string }>; onNavigate?: () => void }) {
   return <div className="soe-nav-primary-links">
-    {PRIMARY_LINKS.map(lk => <a key={lk.h} href={lk.h} onClick={onNavigate} className="soe-nav-primary-link">
+    {links.map(lk => <a key={lk.h} href={lk.h} onClick={onNavigate} className="soe-nav-primary-link">
       <span>{lk.l}</span>{lk.note && <small> {lk.note}</small>}
     </a>)}
   </div>;
@@ -126,6 +128,7 @@ export default function PublicNav({ checkSession = true }: { checkSession?: bool
     return () => { active = false; stop(); };
   }, [checkSession]);
 
+  const primaryLinks = insertSocialNav(PRIMARY_LINKS, isSocialAppEnabled());
   const linkStyle = { fontFamily: 'Cinzel, serif', fontSize: '9px', letterSpacing: '0.15em', color: parchment, textDecoration: 'none', opacity: 0.7 } as const;
   const selectedName = checkSession ? displayName : null;
   const authLabel = selectedName || 'Sign In';
@@ -151,7 +154,7 @@ export default function PublicNav({ checkSession = true }: { checkSession?: bool
         </Link>
 
         <div style={{ display: 'flex', gap: '1rem', alignItems: 'center' }} className="hide-mobile">
-          <PrimaryLinks />
+          <PrimaryLinks links={primaryLinks} />
           <MoreLinks links={visibleLinks} />
           <a
             href={authHref}
@@ -180,7 +183,7 @@ export default function PublicNav({ checkSession = true }: { checkSession?: bool
         </div>
         <nav aria-label="Mobile navigation" style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem', marginTop: '1rem' }}>
           <AccountSignOut available={Boolean(selectedName)} resumeWalletSignOut={checkSession && walletSignOutPending} />
-          <PrimaryLinks onNavigate={() => setMenuOpen(false)} />
+          <PrimaryLinks links={primaryLinks} onNavigate={() => setMenuOpen(false)} />
           <MoreLinks links={visibleLinks} onNavigate={() => setMenuOpen(false)} />
           <a href={authHref} onClick={() => setMenuOpen(false)} style={{ display: 'flex', alignItems: 'center', minHeight: '44px', fontFamily: 'Cinzel, serif', fontSize: '12px', letterSpacing: '0.2em', color: gold, textDecoration: 'none' }}>{authLabel.toUpperCase()}</a>
         </nav>
@@ -224,7 +227,7 @@ export default function PublicNav({ checkSession = true }: { checkSession?: bool
           <details>
             <summary>Site navigation</summary>
             <nav aria-label="Site links without JavaScript">
-              <PrimaryLinks />
+              <PrimaryLinks links={primaryLinks} />
               <MoreLinks links={NAV_LINKS.filter(lk => lk.l !== 'Council')} />
             </nav>
           </details>

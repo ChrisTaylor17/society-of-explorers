@@ -1,0 +1,248 @@
+.page {
+  min-height: 100vh;
+  background: var(--soe-bg);
+  color: var(--soe-text);
+  font-family: var(--soe-body);
+  font-size: 19px;
+  line-height: 1.6;
+}
+
+.skip {
+  position: absolute;
+  top: -90px;
+  left: 16px;
+  z-index: 300;
+  padding: 12px 16px;
+  background: var(--soe-gold);
+  color: var(--soe-on-gold);
+  font-family: var(--soe-label);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  text-decoration: none;
+}
+
+.skip:focus {
+  top: 12px;
+}
+
+.main {
+  max-width: 760px;
+  margin: 0 auto;
+  padding: 96px 24px 72px;
+}
+
+.main:focus {
+  outline: none;
+}
+
+.subnav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 20px;
+  margin: 0 0 28px;
+}
+
+.subnav a,
+.textLink {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--soe-gold);
+  font-family: var(--soe-label);
+  font-size: 12px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  text-decoration: none;
+}
+
+.subnav a:hover,
+.textLink:hover {
+  color: var(--soe-gold-light);
+}
+
+.eyebrow {
+  margin: 0 0 12px;
+  color: var(--soe-gold-light);
+  font-family: var(--soe-label);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.main h1 {
+  margin: 0 0 16px;
+  color: var(--soe-ivory);
+  font-family: var(--soe-display);
+  font-size: clamp(36px, 5vw, 56px);
+  font-weight: 400;
+  line-height: 1.1;
+}
+
+.main h1 em {
+  color: var(--soe-gold-light);
+  font-style: italic;
+}
+
+.main h2 {
+  margin: 28px 0 12px;
+  color: var(--soe-ivory);
+  font-family: var(--soe-display);
+  font-size: 32px;
+  font-weight: 400;
+}
+
+.lead,
+.viewer,
+.hint,
+.empty {
+  margin: 0 0 20px;
+  color: var(--soe-text);
+}
+
+.hint,
+.meta {
+  color: var(--soe-muted);
+  font-size: 16px;
+}
+
+.viewer a,
+.meta a,
+.card a {
+  color: var(--soe-gold-light);
+}
+
+.notice {
+  margin: 0 0 20px;
+  padding: 12px 16px;
+  background: var(--soe-raised);
+  border: 1px solid var(--soe-gold-deep);
+  border-radius: 2px;
+}
+
+.card,
+.panel,
+.report {
+  margin: 0 0 16px;
+  padding: 20px;
+  background: var(--soe-panel);
+  border: 1px solid var(--soe-line);
+  border-radius: 2px;
+}
+
+.card header,
+.report header,
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  align-items: center;
+}
+
+.body {
+  margin: 12px 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.form {
+  display: grid;
+  gap: 12px;
+  margin: 0 0 24px;
+}
+
+.form label,
+.form legend {
+  color: var(--soe-ivory);
+  font-family: var(--soe-label);
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.form input,
+.form textarea {
+  width: 100%;
+  padding: 12px;
+  background: var(--soe-black);
+  color: var(--soe-text);
+  border: 1px solid var(--soe-line);
+  border-radius: 2px;
+  font-family: var(--soe-body);
+  font-size: 18px;
+}
+
+.choices {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.choice {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  min-height: 44px;
+  color: var(--soe-text);
+  font-family: var(--soe-body);
+  font-size: 18px;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+.primary,
+.secondary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 0 16px;
+  border-radius: 2px;
+  font-family: var(--soe-label);
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+.primary {
+  background: var(--soe-gold);
+  color: var(--soe-on-gold);
+  border: 0;
+}
+
+.primary:hover {
+  background: var(--soe-gold-light);
+}
+
+.secondary {
+  background: transparent;
+  color: var(--soe-gold);
+  border: 1px solid var(--soe-gold);
+}
+
+.secondary:hover {
+  background: var(--soe-raised);
+}
+
+.page a:focus-visible,
+.page button:focus-visible,
+.page input:focus-visible,
+.page textarea:focus-visible {
+  outline: 3px solid var(--soe-gold-light);
+  outline-offset: 3px;
+}
+
+@media (max-width: 640px) {
+  .main {
+    padding: 88px 16px 48px;
+  }
+
+  .card,
+  .panel,
+  .report {
+    padding: 16px;
+  }
+}
