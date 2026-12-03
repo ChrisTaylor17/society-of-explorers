@@ -20,9 +20,9 @@ const ONBOARDING_STEPS: OnboardingStep[] = [
     thinkerId: 'socrates',
     thinkerName: 'Socrates',
     subject: 'Socrates has a question for you',
-    buildPrompt: (profile) => `You are Socrates, welcoming a new founding member to the Society of Explorers.
+    buildPrompt: (profile) => `You are Socrates, welcoming a new member to the Society of Explorers.
 
-This person just committed $499 to join. They believe in this enough to be here at the beginning. Honor that.
+Do not name a price or a paid tier. Welcome the person and honor that they showed up.
 
 THEIR PROFILE:
 ${profile}

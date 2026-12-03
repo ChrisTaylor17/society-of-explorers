@@ -65,7 +65,7 @@ the live webhook receives `checkout.session.completed`.
 1. The configured Stripe secret key is live-mode. Do not run local checkout creation or webhook replay tests with the current key.
 2. `SOE_ADMIN_EMAILS` is not configured. Production admin access should not rely on development-only wallet fallback.
 3. `SOE_ADMIN_WALLETS` or `SOE_ADMIN_WALLET_ADDRESSES` is not configured. Add this if wallet-only admin access should work outside localhost.
-4. `STRIPE_PRICE_ORACLE` is configured to the active one-time `$499` Oracle price; this is a confirmed readiness item rather than a warning.
+4. `STRIPE_PRICE_ORACLE` was recorded against an old one-time Oracle product. That amount is not a current public price. Current public prices are in `lib/pricing/publicOffers.ts`.
 
 ## Safe Next Sequence
 

@@ -3,6 +3,7 @@ import Link from 'next/link';
 import PublicNav from '@/components/PublicNav';
 import PublicFooter from '@/components/PublicFooter';
 import { ONLINE_CIRCLES_HREF } from '@/lib/circles/discovery';
+import { publicPriceSummary } from '@/lib/pricing/publicOffers';
 import styles from '@/components/ProjectDirection.module.css';
 
 export const metadata: Metadata = {
@@ -20,6 +21,7 @@ export default function SalonsPage() {
         <h1>The same people.<br /><em>A conversation that continues.</em></h1>
         <p className={styles.lead}>A salon begins with a host, a shared question and room to listen. People can meet from anywhere before a local community has a place of its own.</p>
         <p className={styles.note}><strong>Next salon:</strong> Plato&rsquo;s Republic, Book I, &ldquo;Is justice just whatever serves the stronger?&rdquo; Thursday, December 3, 7 to 8:30 PM Eastern, on Google Meet. 12 seats. Mira Vale, our AI tutor, leads three 20-minute rounds with short breaks, and brings in an AI Socrates for one of them. Open to any belief or none.</p>
+        <p className={styles.note}>{publicPriceSummary()}</p>
         <div className={styles.actions}><a className={styles.primary} href="https://www.societyofexplorers.com/salons">Reserve a seat <span aria-hidden="true">↗</span></a><Link className={styles.secondary} href="/great-books/republic/seminar" prefetch={false}>Ask the AI Socrates, free <span aria-hidden="true">↗</span></Link><Link className={styles.secondary} href={ONLINE_CIRCLES_HREF} prefetch={false}>Browse online circles <span aria-hidden="true">↗</span></Link></div>
       </header>
       <section className={styles.section} aria-labelledby="gather-paths"><p className={styles.eyebrow}>Find your way into the conversation</p><h2 id="gather-paths">Begin with a reading or a question.</h2>
