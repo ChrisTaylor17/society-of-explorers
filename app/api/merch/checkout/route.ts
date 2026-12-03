@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import Stripe from 'stripe';
 import { blockLocalLiveStripeCheckout, getCheckoutBaseUrl } from '@/lib/capital/checkoutSafety';
+import { withStripeAccountLabel } from '@/lib/payments/stripeAccount';
 import { getSupabaseAdmin } from '@/lib/supabase/admin';
 
 export async function POST(req: NextRequest) {
@@ -48,12 +49,12 @@ export async function POST(req: NextRequest) {
       mode: 'payment',
       success_url: `${baseUrl}/merch/success?session_id={CHECKOUT_SESSION_ID}`,
       cancel_url: `${baseUrl}/salon`,
-      metadata: { 
+      metadata: withStripeAccountLabel({
         type: 'merch',
-        productId: productId.toString(), 
+        productId: productId.toString(),
         product_id: productId.toString(),
-        quantity: quantity.toString()
-      },
+        quantity: quantity.toString(),
+      }),
       shipping_address_collection: { allowed_countries: ['US'] },
     });
 

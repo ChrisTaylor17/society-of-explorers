@@ -8,6 +8,7 @@ import {
   getTierByLabelOrAmount,
 } from '@/lib/capital/campaign';
 import { blockLocalLiveStripeCheckout, getCheckoutBaseUrl } from '@/lib/capital/checkoutSafety';
+import { withStripeAccountLabel } from '@/lib/payments/stripeAccount';
 import { recordPendingPledge } from '@/lib/capital/pledgeLedger';
 import { privateJson } from '@/lib/http/routeError';
 import { PROJECT_ID_PATTERN } from '@/lib/projects/publicProject';
@@ -109,7 +110,7 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
       },
       quantity: 1,
     }],
-    metadata: {
+    metadata: withStripeAccountLabel({
       type: 'project_pledge',
       pledge_type: PLEDGE_TYPES.PROJECT,
       campaign_slug: CAPITAL_CAMPAIGN_SLUG,
@@ -122,7 +123,7 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
       amount_cents: String(amountCents),
       source,
       ...(sanitizedUtm ? { utm: JSON.stringify(sanitizedUtm) } : {}),
-    },
+    }),
     success_url: `${baseUrl}/projects/${projectId}?success=true&session_id={CHECKOUT_SESSION_ID}`,
     cancel_url: `${baseUrl}/projects/${projectId}`,
   });

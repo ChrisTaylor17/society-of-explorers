@@ -19,7 +19,7 @@ installMocks({
 });
 
 const route = await import('../../app/api/checkout/route.ts');
-const ENV_KEYS = ['SOE_LEGACY_MEMBERSHIP_SALES_ENABLED', 'VERCEL_ENV', 'STRIPE_SECRET_KEY', 'STRIPE_TEST_SECRET_KEY', 'STRIPE_PRICE_SEEKER', 'STRIPE_PRICE_ORACLE', 'STRIPE_TEST_PRICE_SEEKER', 'NEXT_PUBLIC_SITE_URL', 'SITE_URL'];
+const ENV_KEYS = ['SOE_LEGACY_MEMBERSHIP_SALES_ENABLED', 'VERCEL_ENV', 'STRIPE_SECRET_KEY', 'STRIPE_TEST_SECRET_KEY', 'STRIPE_PRICE_SEEKER', 'STRIPE_PRICE_ORACLE', 'STRIPE_TEST_PRICE_SEEKER', 'STRIPE_ACCOUNT_LABEL', 'NEXT_PUBLIC_SITE_URL', 'SITE_URL'];
 
 beforeEach(() => {
   for (const k of ENV_KEYS) delete process.env[k];
@@ -138,6 +138,21 @@ test('G2i a non-Stripe redirect from Stripe is refused', async () => {
   const r = await post({ tier: 'seeker' });
   expect(r.status).toBe(502);
   expect((await r.json()).code).toBe('checkout_failed');
+});
+
+test('G2l a set account label is stored on the session and the price is unchanged', async () => {
+  process.env.VERCEL_ENV = 'production';
+  process.env.STRIPE_SECRET_KEY = 'sk_live_FAKE';
+  process.env.STRIPE_PRICE_ORACLE = 'price_live_oracle';
+  process.env.STRIPE_ACCOUNT_LABEL = 'Example account label';
+  process.env.NEXT_PUBLIC_SITE_URL = 'https://app.example.test';
+  nextUrl = 'https://checkout.stripe.com/c/pay/cs_live_fake';
+  const r = await post({ tier: 'oracle' }, 'https://app.example.test/api/checkout');
+  expect(r.status).toBe(200);
+  expect(created[0].line_items).toEqual([{ price: 'price_live_oracle', quantity: 1 }]);
+  expect(created[0].mode).toBe('payment');
+  expect(created[0].metadata.account_label).toBe('Example account label');
+  expect(created[0].metadata.tier).toBe('oracle');
 });
 
 test('G2k historical sales are closed by default before authentication or Stripe work', async () => {

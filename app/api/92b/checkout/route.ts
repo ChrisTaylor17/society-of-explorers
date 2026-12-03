@@ -9,6 +9,7 @@ import {
   getTierById,
 } from '@/lib/capital/campaign';
 import { blockLocalLiveStripeCheckout, getCheckoutBaseUrl } from '@/lib/capital/checkoutSafety';
+import { withStripeAccountLabel } from '@/lib/payments/stripeAccount';
 import { recordPendingPledge } from '@/lib/capital/pledgeLedger';
 import { privateJson } from '@/lib/http/routeError';
 import { getSupabaseAdmin } from '@/lib/supabase/admin';
@@ -117,7 +118,7 @@ export async function POST(req: NextRequest) {
         },
         quantity: 1,
       }],
-      metadata: {
+      metadata: withStripeAccountLabel({
         type: '92b_pledge',
         pledge_type: PLEDGE_TYPES.NINETY_TWO_B,
         campaign_slug: CAPITAL_CAMPAIGN_SLUG,
@@ -128,7 +129,7 @@ export async function POST(req: NextRequest) {
         amount_cents: String(amountCents),
         source,
         ...(sanitizedUtm || {}),
-      },
+      }),
       success_url: `${baseUrl}/92b/fund?success=true&session_id={CHECKOUT_SESSION_ID}`,
       cancel_url: `${baseUrl}/92b/fund`,
     });

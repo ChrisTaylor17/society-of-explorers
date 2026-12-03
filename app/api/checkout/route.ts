@@ -2,6 +2,7 @@ import { NextRequest } from 'next/server';
 import Stripe from 'stripe';
 import { blockLocalLiveStripeCheckout, getCheckoutBaseUrl } from '@/lib/capital/checkoutSafety';
 import { getAuthenticatedMember } from '@/lib/getAuthenticatedMember';
+import { withStripeAccountLabel } from '@/lib/payments/stripeAccount';
 import { membershipPriceId, resolveStripeSecretKey, type MembershipTierId } from '@/lib/payments/stripeMode';
 
 export const runtime = 'nodejs';
@@ -100,15 +101,15 @@ export async function POST(req: NextRequest) {
       customer_email: email,
       // Lets the webhook find the member directly instead of searching auth users by email.
       client_reference_id: memberId,
-      metadata: {
+      metadata: withStripeAccountLabel({
         type: 'membership',
         tier,
         tier_id: tier,
         tier_label: String(tier).toUpperCase(),
         source: 'join_page',
         member_id: memberId,
-      },
-      ...(isOneTime ? {} : { subscription_data: { metadata: { type: 'membership', tier, member_id: memberId } } }),
+      }),
+      ...(isOneTime ? {} : { subscription_data: { metadata: withStripeAccountLabel({ type: 'membership', tier, member_id: memberId }) } }),
     });
 
     if (!isStripeCheckoutUrl(session.url)) {
