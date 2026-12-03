@@ -8,8 +8,9 @@ export const STRIPE_ACCOUNT_LABEL_ENV = 'STRIPE_ACCOUNT_LABEL';
 export const SALON_SEATS_FREE_ONLY_ENV = 'SALON_SEATS_FREE_ONLY';
 
 export type SalonSeatChargeRequest = {
-  amountCents: number;
+  amountCents?: number;
   currency: string;
+  priceId?: string;
 };
 
 export type SalonSeatChargePayload = SalonSeatChargeRequest & {
@@ -54,8 +55,9 @@ export async function createSalonSeatCharge<T>(
     return { charged: false, accountLabel };
   }
   const charge = await createCharge({
-    amountCents: request.amountCents,
     currency: request.currency,
+    ...(request.amountCents !== undefined ? { amountCents: request.amountCents } : {}),
+    ...(request.priceId ? { priceId: request.priceId } : {}),
     accountLabel,
   });
   return { charged: true, accountLabel, charge };
