@@ -58,3 +58,6 @@ broadcast/*/31337/
 
 # Keep the empty template tracked
 !.env.example
+
+# Local common room preview data. Not a database.
+/.local/
