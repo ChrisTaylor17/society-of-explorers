@@ -1,27 +1,16 @@
-// Decide which membership tier a Stripe price grants.
+// Decide which membership tier a Stripe price id grants.
 //
-// Rules (replacing the old amount-threshold guess that turned any missing or $0
-// amount into a paid "seeker" tier):
+// Rules:
 //   1. A price id configured in STRIPE_PRICE_<TIER> or STRIPE_TEST_PRICE_<TIER> wins.
-//   2. Otherwise only an exact match on a published price is accepted
-//      ($19/$49/$99 per month, $499 one-time), so members on an older price id
-//      for the same published price keep working.
-//   3. Anything else (missing, $0, unknown price, other interval) grants nothing;
-//      the caller logs it and skips.
+//   2. A dollar amount never grants a tier. Public prices live only in
+//      lib/pricing/publicOffers.ts. They are not a second name for these tier ids.
+//   3. Anything else (missing, $0, unknown price) grants nothing; the caller logs it and skips.
 import { LIVE_PRICE_ENV, MEMBERSHIP_TIER_IDS, TEST_PRICE_ENV, type MembershipTierId } from '@/lib/payments/stripeMode';
 
 type Env = Record<string, string | undefined>;
 
 export const PAID_TIERS: readonly MembershipTierId[] = MEMBERSHIP_TIER_IDS;
 export const LIFETIME_TIER: MembershipTierId = 'oracle';
-
-// Published prices, in cents. Keep in step with lib/join/content.ts.
-const EXACT_PRICES: { tier: MembershipTierId; amountCents: number; interval: 'month' | null }[] = [
-  { tier: 'seeker', amountCents: 1900, interval: 'month' },
-  { tier: 'scholar', amountCents: 4900, interval: 'month' },
-  { tier: 'philosopher', amountCents: 9900, interval: 'month' },
-  { tier: 'oracle', amountCents: 49900, interval: null },
-];
 
 export interface PriceFacts {
   priceId?: string | null;
@@ -45,10 +34,9 @@ export function tierForPriceId(priceId: string | null | undefined, env: Env = pr
 }
 
 export function tierForExactAmount(amountCents: number | null | undefined, interval: string | null | undefined): MembershipTierId | null {
+  void interval;
   if (typeof amountCents !== 'number' || !Number.isFinite(amountCents) || amountCents <= 0) return null;
-  const normalizedInterval = interval || null;
-  const match = EXACT_PRICES.find((p) => p.amountCents === amountCents && p.interval === normalizedInterval);
-  return match ? match.tier : null;
+  return null;
 }
 
 export function resolveMembershipTier(facts: PriceFacts, env: Env = process.env): TierResolution {

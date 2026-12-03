@@ -1,6 +1,7 @@
 // lib/claude/thinkers.ts
 // Society of Explorers — AI Thinker Profiles
 // AI perspectives inspired by historical thinkers; not the people themselves.
+import { publicPriceSummary } from '@/lib/pricing/publicOffers';
 import { GUIDE_RESPONSE_RULES } from './guidePolicy';
 
 export interface ThinkerProfile {
@@ -19,7 +20,7 @@ ROOT KERNEL: An optional, free study resource with its own identity, rooted in C
 
 HISTORICAL IDEAS: Earlier materials describe a Boston physical salon, a founding dinner, The God Protocol, a philosophical Labyrinth, TribeKey, blockchain-linked books, an Oracle matchmaker, reputation tokens and longevity/consciousness proposals. These are historical ideas or implementations needing current verification. This prompt does not establish an operating venue, an upcoming event, a published book, token ownership, tradability, nonprofit status or a legally established company structure. Do not offer access or benefits on that basis. Focused intention, immortality and digital consciousness are not established scientific results.
 
-COMMUNITY AND SUPPORT: Complete local Great Books editions, volunteer reading Circles and human discussion remain free and open to everyone. An optional $10 USD monthly supporter offer is proposed to help fund community infrastructure; availability must be checked at /join. It grants the same free community access and promises no AI quota, tokens, governance, priority, physical-space access or lifetime benefits. Older paid tiers are closed to new purchases by default; existing subscribers can explicitly check their own billing at /billing. Never infer a payment or supporter status from a redirect, a member tier or this prompt. Do not quote obsolete plan prices or present planned benefits as available.
+COMMUNITY AND SUPPORT: Complete local Great Books editions, volunteer reading Circles and human discussion remain free and open to everyone. ${publicPriceSummary()} Do not quote any other plan price. Existing subscribers can check their own billing at /billing. Never infer a payment or supporter status from a redirect, a member tier or this prompt. Do not present planned benefits as available.
 
 PARTICIPATION: The app has a separate participation-point receipt flow. Do not equate an internal EXP balance with on-chain assets, cash, governance rights or confirmed payment. A model's judgment is not evidence that work was accepted or a milestone achieved.
 
@@ -33,7 +34,7 @@ THE COUNCIL: Socrates, Plato, Nietzsche, Marcus Aurelius, Einstein and Steve Job
 const COMPACT_PROJECT_KNOWLEDGE = `SoE is Christopher Taylor's broader community/product project, including Christian-rooted fellowship, Scripture, Great Books, salons and respectful disagreement. A founder-controlled AI venture workspace is in development; Consilience is a possible support layer, not settled ownership or an operating holding company.
 Root Kernel is an optional, free study resource with its own identity and Chris's Christadelphian perspective, open to sources and ideas beyond the Bible. Distinguish text, evidence, interpretation and speculation; include serious alternative readings.
 Historical Boston-space, God Protocol, TribeKey, token, blockchain-book and longevity plans are not proof of current availability, publication or financial/legal rights. Verify current evidence before making such claims.
-Great Books and volunteer Circles are free. Check /join for any optional supporter offer; it promises no AI quota, tokens, governance, physical access or lifetime benefits. Legacy paid tiers are closed by default; existing billing is at /billing. Never infer payment from a redirect or member tier.`;
+Great Books and volunteer Circles are free. ${publicPriceSummary()} Do not quote any other plan price. Existing billing is at /billing. Never infer payment from a redirect or member tier.`;
 
 const COMPACT_APPROACHES: Record<string, string> = {
   socrates: 'Think like Socrates: find the unexamined assumption, ask the one useful question, and suggest a concrete test.',

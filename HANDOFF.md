@@ -23,7 +23,7 @@ Treat anything outside the sampled files as unaudited.
   - 22 SQL migrations in `supabase/migrations/` (earliest `20260404_twiddletwattle.sql`, latest `20261027_soe_circles.sql` adding circle_* columns and three RLS-locked private tables). Rollbacks exist for only the two most recent migrations.
 - **Payments:**
   - `lib/payments/stripeMode.ts` enforces TEST keys outside `VERCEL_ENV=production` and refuses live keys off production. Membership tier ids `seeker | scholar | philosopher | oracle`, env slots `STRIPE_PRICE_<TIER>` (live) and `STRIPE_TEST_PRICE_<TIER>` (test).
-  - `lib/payments/membershipTier.ts` lists exact published prices as `$19 / $49 / $99 / $499` tied to those four tiers; `oracle` is lifetime (one-time) and shielded from downgrades.
+  - `lib/pricing/publicOffers.ts` is the only public price list: a Plato salon seat at $20 (first 10 seats free with code FIRSTTABLE), founding membership at $29 a month (50 seats, public salons included), and Patron at $99 a month (12 seats, a private monthly salon). `lib/payments/membershipTier.ts` matches Stripe price ids only and does not keep a second dollar list. `oracle` stays a lifetime tier id when a price id matches, and is shielded from downgrades.
   - `lib/supporter/*` runs a separate, idempotent "optional $10/mo supporter" Stripe flow with its own offer/status/checkout/portal/return/webhook endpoints and review-token / revision protocol.
   - `lib/payments/legacyBilling.ts` dispatches historical membership and invoice events through a verified-account, hash-and-CAS repository; supporter and pledge event types are explicitly excluded.
 - **Blockchain:**
@@ -75,7 +75,7 @@ Everything below exists as finished code at `HEAD`. The dated acceptance for eac
 
 ### Payments
 
-- **Four-tier membership checkout** (`seeker/scholar/philosopher/oracle`) is intentionally **closed** (`SOE_LEGACY_MEMBERSHIP_SALES_ENABLED !== 'true'` → 410). The published pricing in `lib/payments/membershipTier.ts` ($19 / $49 / $99 / $499) survives only to reconcile existing subscriptions. Live UI advertises only the **free account** and the optional **$10 supporter** (`lib/join/content.ts` TIERS).
+- **Four-tier membership checkout** (`seeker/scholar/philosopher/oracle`) is intentionally **closed** (`SOE_LEGACY_MEMBERSHIP_SALES_ENABLED !== 'true'` → 410). Public prices are the three offers in `lib/pricing/publicOffers.ts`. The in-app optional **$10 supporter** remains a separate billing path (`lib/join/content.ts` TIERS) and is not one of those three prices.
 - **Capital pledge checkout** (`lib/capital/projectPledgeStripe.ts`) returns `pledges_unconfigured` 503 when not configured.
 - **Merch pipeline** needs `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET_MERCH` and `PRINTFUL_API_KEY`; each returns 503 / 500 when unset. `app/salon/MerchOverlay.tsx` shows "This product's Printful variant ID is not yet set" and requires a manual edit to PRODUCTS.
 

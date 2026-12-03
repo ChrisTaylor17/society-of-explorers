@@ -316,41 +316,34 @@ async function withTimeout(promise, label, timeoutMs = NETWORK_TIMEOUT_MS) {
   }
 }
 
-function escapeRegExp(value) {
-  return value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-}
-
 function checkPublicTierCopy() {
-  const joinSource = readFileSync(path.join(root, 'app/join/page.tsx'), 'utf8');
-  const accessSource = readFileSync(path.join(root, 'app/access/page.tsx'), 'utf8');
-  const joinExpected = {
-    seeker: '$19',
-    scholar: '$49',
-    philosopher: '$99',
-    oracle: '$499',
-  };
-  const accessExpected = {
-    SEEKER: '$19/mo',
-    SCHOLAR: '$49/mo',
-    PHILOSOPHER: '$99/mo',
-  };
+  const offers = readFileSync(path.join(root, 'lib/pricing/publicOffers.ts'), 'utf8');
   const findings = [];
-
-  for (const [tier, price] of Object.entries(joinExpected)) {
-    const pattern = new RegExp(`id: '${tier}'[\\s\\S]*?price: '${escapeRegExp(price)}'`);
-    if (!pattern.test(joinSource)) findings.push(`/join ${tier} should display ${price}`);
+  const required = [
+    'amountUsd: 20',
+    'amountUsd: 29',
+    'amountUsd: 99',
+    'firstSeatsFree: 10',
+    "promoCode: 'FIRSTTABLE'",
+    'seatCount: 50',
+    'seatCount: 12',
+    'includesPublicSalons: true',
+    'includesPrivateMonthlySalon: true',
+  ];
+  for (const token of required) {
+    if (!offers.includes(token)) findings.push(`public offers missing ${token}`);
   }
-
-  for (const [tier, subtitle] of Object.entries(accessExpected)) {
-    const pattern = new RegExp(`name: '${tier}'[\\s\\S]*?subtitle: '${escapeRegExp(subtitle)}'`);
-    if (!pattern.test(accessSource)) findings.push(`/access ${tier} should display ${subtitle}`);
+  const retired = new RegExp(['\\$', '19', '\\b|\\$', '49', '\\b|\\$', '499', '\\b'].join(''));
+  for (const relative of ['app/salons/page.tsx', 'lib/claude/thinkers.ts', 'lib/library/sessions.ts', 'app/HomePageClient.tsx']) {
+    const source = readFileSync(path.join(root, relative), 'utf8');
+    if (!source.includes('publicOffers')) findings.push(`${relative} does not read public offers`);
+    if (retired.test(source)) findings.push(`${relative} still names a retired price`);
   }
-
   addCheck(
     findings.length ? 'fail' : 'pass',
     'membership:tier-copy',
-    'Membership tier copy',
-    findings.length ? findings.join('; ') : 'Join and Access tier prices match the Stripe tier ladder.',
+    'Public price copy',
+    findings.length ? findings.join('; ') : 'Public prices are read from lib/pricing/publicOffers.ts.',
   );
 }
 
@@ -490,34 +483,12 @@ async function checkStripeCatalog() {
   }
 
   if (!configuredPrices.oracle) {
-    try {
-      const prices = await withTimeout(
-        stripe.prices.list({
-          active: true,
-          currency: 'usd',
-          limit: 100,
-          expand: ['data.product'],
-        }),
-        'Stripe Oracle price candidate read',
-      );
-      const candidates = prices.data
-        .filter((price) => !price.recurring && price.unit_amount === 49_900)
-        .map((price) => {
-          const productName = typeof price.product === 'string' ? price.product : price.product?.name || 'Unnamed product';
-          return `${price.id} (${productName})`;
-        });
-
-      addCheck(
-        candidates.length ? 'warn' : 'fail',
-        'stripe:oracle-candidates',
-        'Oracle price candidates',
-        candidates.length
-          ? `Found active one-time $499 candidates: ${candidates.join(', ')}. Set STRIPE_PRICE_ORACLE explicitly before checkout tests.`
-          : 'No active one-time USD $499 price candidates found.',
-      );
-    } catch (error) {
-      addCheck('fail', 'stripe:oracle-candidates', 'Oracle price candidates', errorMessage(error));
-    }
+    addCheck(
+      'fail',
+      'stripe:oracle-price',
+      'Oracle Stripe price id',
+      'STRIPE_PRICE_ORACLE is unset. Do not guess it from an old amount. Set the id only after the Stripe product is confirmed.',
+    );
   }
 }
 

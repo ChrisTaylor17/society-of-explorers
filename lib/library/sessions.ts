@@ -1,3 +1,5 @@
+import { salonSeatLine } from '@/lib/pricing/publicOffers';
+
 // Great Books sessions: one reading, one AI thinker in the margin, one salon guide.
 // Block numbers belong to the reviewed local editions in content/great-books/*.
 // A replacement edition must be curated again rather than inherit these ranges.
@@ -56,7 +58,7 @@ export const LIBRARY_SESSIONS: LibrarySession[] = [
     question: 'What is justice, and is the just person actually better off?',
     summary: 'Three people give three answers, and Socrates takes each one apart. Book I ends without an answer, which is why the rest of the Republic exists.',
     readingTime: 'About an hour',
-    salon: { label: 'Thursday, December 3 · 7 PM Eastern · online', detail: 'Mira Vale, our AI tutor, leads three 20-minute rounds with an AI Socrates. 12 seats. Read Book I, or at least the Thrasymachus part, before the salon.', href: 'https://www.societyofexplorers.com/salons' },
+    salon: { label: 'Thursday, December 3 · 7 PM Eastern · online', detail: `Mira Vale, our AI tutor, leads three 20-minute rounds with an AI Socrates. 12 seats. ${salonSeatLine()} Read Book I, or at least the Thrasymachus part, before the salon.`, href: 'https://www.societyofexplorers.com/salons' },
     parts: [
       { title: 'Cephalus: justice as honesty and paying what you owe', from: 423, to: 459, quote: 'to speak the truth and to pay your debts',
         detail: 'An old, wealthy man says money matters most because it lets a person die without owing anyone. Socrates asks whether that is all justice is.',

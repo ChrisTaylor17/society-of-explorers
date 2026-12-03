@@ -348,7 +348,7 @@ function buildApprovals(readiness: CapitalReadiness): LaunchRoomApproval[] {
       label: 'Set Oracle Stripe price',
       status: oraclePriceConfigured ? 'ready_to_review' : 'needed',
       detail: oraclePriceConfigured
-        ? 'Oracle price id is configured; confirm it maps to the intended $499 one-time Oracle membership before checkout tests.'
+        ? 'Oracle price id is configured. Confirm that Stripe price before any checkout test. It is not a current public price.'
         : 'Oracle checkout is intentionally blocked until STRIPE_PRICE_ORACLE is set explicitly.',
       reference: '/Users/christaylor/society-of-explorers/docs/92b-stripe-approval-packet.md',
       command: 'npm run capital:preflight -- --production-env --supabase-read --stripe-read --soft',

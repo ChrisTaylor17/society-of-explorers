@@ -16,11 +16,13 @@ test('G6a price id mapping (live and test ids), nothing for blanks', () => {
   expect(tierForPriceId('price_live_s', {})).toBeNull();
 });
 
-test('G6b exact published prices only', () => {
-  expect(tierForExactAmount(1900, 'month')).toBe('seeker');
-  expect(tierForExactAmount(4900, 'month')).toBe('scholar');
-  expect(tierForExactAmount(9900, 'month')).toBe('philosopher');
-  expect(tierForExactAmount(49900, null)).toBe('oracle');
+test('G6b dollar amounts do not grant a tier', () => {
+  expect(tierForExactAmount(1900, 'month')).toBeNull();
+  expect(tierForExactAmount(4900, 'month')).toBeNull();
+  expect(tierForExactAmount(9900, 'month')).toBeNull();
+  expect(tierForExactAmount(49900, null)).toBeNull();
+  expect(tierForExactAmount(2000, null)).toBeNull();
+  expect(tierForExactAmount(2900, 'month')).toBeNull();
   for (const [a, i] of [[0, 'month'], [null, 'month'], [undefined, null], [1899, 'month'], [4900, 'year'], [49900, 'month'], [4900, null], [NaN, null], [-1900, 'month']] as const) {
     expect(tierForExactAmount(a as any, i as any)).toBeNull();
   }
@@ -28,7 +30,7 @@ test('G6b exact published prices only', () => {
 
 test('G6c resolution reasons never fall back to a paid tier', () => {
   expect(resolveMembershipTier({ priceId: 'price_live_s', amountCents: 0 }, ENV)).toEqual({ ok: true, tier: 'seeker', via: 'price_id' });
-  expect(resolveMembershipTier({ priceId: 'price_old', amountCents: 9900, interval: 'month' }, ENV)).toEqual({ ok: true, tier: 'philosopher', via: 'exact_amount' });
+  expect(resolveMembershipTier({ priceId: 'price_old', amountCents: 9900, interval: 'month' }, ENV)).toEqual({ ok: false, reason: 'unknown_price' });
   expect(resolveMembershipTier({}, ENV)).toEqual({ ok: false, reason: 'missing_price' });
   expect(resolveMembershipTier({ amountCents: 0 }, ENV)).toEqual({ ok: false, reason: 'zero_amount' });
   expect(resolveMembershipTier({ priceId: 'price_x', amountCents: null }, ENV)).toEqual({ ok: false, reason: 'unknown_price' });

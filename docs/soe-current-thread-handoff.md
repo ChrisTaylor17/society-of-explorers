@@ -4,6 +4,8 @@ Status: local operator draft. This document is for continuity across Codex sessi
 
 Updated: June 19, 2026.
 
+Price flag: the June 2026 local Seeker, Scholar, and Oracle dollar ladder is not the current public price list. Current public prices live in `lib/pricing/publicOffers.ts`.
+
 ## Operating Boundary
 
 - Keep external systems read-only unless Chris explicitly approves the specific action.
@@ -27,7 +29,7 @@ Updated: June 19, 2026.
 - Boston storefront as conditional first physical node and first intended use of funds if viable.
 - Private Capital Command Center, Launch Room, Window Kit, Pipeline, and Stripe approval packet.
 - Capital checkout safety guard now checks 92B, project pledge, membership, and merch checkout routes use environment-aware return URLs and block local live-mode Stripe checkout creation.
-- Membership billing now validates and allowlists checkout requests before Stripe work, requires an authenticated member, derives the checkout email server-side, preserves a signed-out tier choice across email, Google, and wallet auth without automatic checkout, keeps responses private/no-store, restricts navigation to Stripe Checkout, surfaces recoverable member-facing failures, ignores non-membership Checkout events for entitlement grants, maps `$49` to Scholar and `$99` to Philosopher correctly, and returns retryable webhook failures when paid access or cancellation state is not persisted.
+- Membership billing now validates and allowlists checkout requests before Stripe work, requires an authenticated member, derives the checkout email server-side, preserves a signed-out tier choice across email, Google, and wallet auth without automatic checkout, keeps responses private/no-store, restricts navigation to Stripe Checkout, surfaces recoverable member-facing failures, ignores non-membership Checkout events for entitlement grants, and returns retryable webhook failures when paid access or cancellation state is not persisted. Dollar amounts do not grant a tier.
 - 92B pledge-intent and city-proposal routes now use request-time Supabase admin access, no-store private JSON, bounded input, escaped notification HTML, and Resend notification email gated behind `CAPITAL_LEAD_EMAIL_NOTIFICATIONS_ENABLED=true`.
 - Project marketplace list/detail routes now select explicit public fields, sanitize public project payloads, validate project ids, return no-store JSON, and keep project pledge checkout responses no-store with bounded email/source/UTM metadata.
 - Project collaboration scaffold now requires signed-in auth before parsing project bodies or looking up members, verifies wallet sessions, imports service Supabase lazily, returns no-store private JSON, remains scaffold-only, and redacts audit logs to counts/flags rather than member, project, wallet, or database error details.
@@ -357,7 +359,7 @@ Expected current shape:
 - Prompt Atlas `operator:metrics:smoke` verifies aggregate-only service-role SQL, fail-closed `SOE_ADMIN_EMAILS` authorization, private/no-store and noindex responses, explicit not-profit labeling, and the absence of polling, browser storage, Stripe calls, or analytics events.
 - `capital:routes:smoke` passes when the local dev server is running on `localhost:3000`.
 - Local/dev preflight passes route, Supabase, admin-boundary, copy-risk, and file checks, but fails local env readiness until local/dev has `NEXT_PUBLIC_SITE_URL` or `SITE_URL`, `STRIPE_SECRET_KEY`, and `STRIPE_PRICE_ORACLE`.
-- Production `STRIPE_PRICE_ORACLE` is configured to the verified active one-time `$499` Oracle price.
+- Production `STRIPE_PRICE_ORACLE` was set to an old one-time Oracle price. That amount is not a current public price.
 - Production-env preflight originally failed closed when no enabled live Stripe endpoint targeted `/api/stripe/webhook` with the membership and capital event contract. Chris approved the exact webhook action on 2026-06-19, and endpoint `we_1TjzTi5r4D5OocVf7AH7rnJk` is now enabled in live mode for `checkout.session.completed`, `customer.subscription.updated`, and `customer.subscription.deleted`.
 - A fresh Vercel production-env preflight at `2026-06-19T10:17:06.003Z` reported `50 pass, 3 warn, 0 fail`. Supabase capital tables, all four reviewed Stripe membership prices, and the live membership/capital webhook endpoint were reachable and active.
 - Production-env preflight warns that the available Stripe key is live-mode. Do not create local checkout sessions or replay webhooks with it.
@@ -376,7 +378,7 @@ Confirmed read-only production Stripe state on 2026-06-19:
 
 | Item | State | Note |
 | --- | --- | --- |
-| `STRIPE_PRICE_ORACLE` | Configured | Active one-time `$499` Oracle price `price_1TLoRy5r4D5OocVf15xtFSyS`. |
+| `STRIPE_PRICE_ORACLE` | Configured | Old one-time Oracle price `price_1TLoRy5r4D5OocVf15xtFSyS`. Not a current public price. |
 | `/api/webhooks/stripe` | Enabled | Merch-only endpoint; receives `checkout.session.completed`. |
 | `/api/stripe/webhook` | Enabled | Live endpoint `we_1TjzTi5r4D5OocVf7AH7rnJk`; exact approved event set only; signing secret stored as `STRIPE_WEBHOOK_SECRET` in Vercel production without printing the secret. |
 
