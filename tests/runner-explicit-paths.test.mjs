@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 
@@ -67,14 +68,22 @@ test('node tests use a clean environment and the network guard', () => {
   assert.equal(report.fixtureReadable, true);
 });
 
-test('bun lookup includes the verification runtime used by the existing runner', () => {
+test('bun lookup matches the existing runner platform and architecture', () => {
   const dry = spawnSync(process.execPath, ['scripts/run-explicit-tests.mjs', '--dry-run'], {
     cwd: root,
     encoding: 'utf8',
   });
   assert.equal(dry.status, 0, dry.stderr);
   const plan = JSON.parse(dry.stdout);
-  assert.ok(plan.bunCandidates.includes('verification/web/runtime/node_modules/@oven/bun-darwin-aarch64/bin/bun'));
-  assert.ok(plan.bunCandidates.includes('verification/web/runtime/node_modules/@oven/bun-darwin-x64/bin/bun'));
+  const packageName = os.platform() === 'darwin'
+    ? `@oven/bun-darwin-${os.arch() === 'arm64' ? 'aarch64' : 'x64'}`
+    : null;
+  if (!packageName) {
+    assert.equal(plan.bunCandidates.some(file => file.includes('@oven/bun-darwin-')), false);
+    return;
+  }
+  const other = packageName.endsWith('aarch64') ? 'x64' : 'aarch64';
+  assert.ok(plan.bunCandidates.includes(`verification/web/runtime/node_modules/${packageName}/bin/bun`));
+  assert.equal(plan.bunCandidates.some(file => file.includes(`@oven/bun-darwin-${other}`)), false);
   assert.ok(plan.bunCandidates.some(file => file.startsWith('verification/web/tooling/')));
 });

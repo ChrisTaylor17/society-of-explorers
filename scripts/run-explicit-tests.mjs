@@ -56,12 +56,16 @@ function trackedSuiteFiles() {
 }
 
 const ENV_ALLOW = ['PATH', 'HOME', 'USER', 'SHELL', 'TMPDIR', 'LANG', 'LC_ALL'];
-const BUN_PACKAGES = ['@oven/bun-darwin-aarch64', '@oven/bun-darwin-x64'];
 const BUN_FOLDERS = [
   'verification/web/runtime/node_modules',
   'verification/web/tooling/finish-runtime/node_modules',
   'verification/web/tooling/node_modules',
 ];
+
+function verificationBunPackage() {
+  if (os.platform() !== 'darwin') return null;
+  return `@oven/bun-darwin-${os.arch() === 'arm64' ? 'aarch64' : 'x64'}`;
+}
 
 function usable(file) {
   try {
@@ -73,11 +77,9 @@ function usable(file) {
 }
 
 function verificationBunCandidates() {
-  const relativePaths = [];
-  for (const folder of BUN_FOLDERS) {
-    for (const name of BUN_PACKAGES) relativePaths.push(`${folder}/${name}/bin/bun`);
-  }
-  return relativePaths;
+  const name = verificationBunPackage();
+  if (!name) return [];
+  return BUN_FOLDERS.map(folder => `${folder}/${name}/bin/bun`);
 }
 
 function resolveBun() {
