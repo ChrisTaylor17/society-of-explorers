@@ -55,20 +55,46 @@ function trackedSuiteFiles() {
   return new Set(JSON.parse(listed.stdout).map(item => item.file));
 }
 
+const ENV_ALLOW = ['PATH', 'HOME', 'USER', 'SHELL', 'TMPDIR', 'LANG', 'LC_ALL'];
+const BUN_PACKAGES = ['@oven/bun-darwin-aarch64', '@oven/bun-darwin-x64'];
+const BUN_FOLDERS = [
+  'verification/web/runtime/node_modules',
+  'verification/web/tooling/finish-runtime/node_modules',
+  'verification/web/tooling/node_modules',
+];
+
+function usable(file) {
+  try {
+    const stat = fs.statSync(file);
+    return stat.isFile() && (!stat.size || stat.blocks > 0) && Boolean(stat.mode & 0o111);
+  } catch {
+    return false;
+  }
+}
+
+function verificationBunCandidates() {
+  const relativePaths = [];
+  for (const folder of BUN_FOLDERS) {
+    for (const name of BUN_PACKAGES) relativePaths.push(`${folder}/${name}/bin/bun`);
+  }
+  return relativePaths;
+}
+
 function resolveBun() {
-  const fromEnv = process.env.SOE_BUN_BIN;
-  if (fromEnv && fs.existsSync(fromEnv)) return fromEnv;
-  const home = path.join(os.homedir(), '.bun', 'bin', 'bun');
-  if (fs.existsSync(home)) return home;
-  const found = spawnSync('bun', ['--version'], { encoding: 'utf8' });
-  if (found.status === 0) return 'bun';
-  throw new Error('Bun is unavailable locally. Install the project Bun or set SOE_BUN_BIN. Nothing was installed automatically.');
+  const candidates = [
+    process.env.SOE_BUN_BIN,
+    ...(process.env.PATH ?? '').split(path.delimiter).filter(Boolean).map(folder => path.join(folder, 'bun')),
+    path.join(root, 'node_modules/.bin/bun'),
+    ...verificationBunCandidates().map(file => path.join(root, file)),
+    path.join(os.homedir(), '.bun', 'bin', 'bun'),
+  ];
+  const binary = candidates.filter(Boolean).find(usable);
+  if (!binary) throw new Error('Bun is unavailable locally. Install the project\'s locked verification tools or set SOE_BUN_BIN to an existing Bun executable. Nothing was installed automatically.');
+  return binary;
 }
 
 function cleanEnv() {
-  const env = Object.fromEntries(['PATH', 'HOME', 'USER', 'SHELL', 'TMPDIR', 'LANG', 'LC_ALL']
-    .filter(key => process.env[key] !== undefined)
-    .map(key => [key, process.env[key]]));
+  const env = Object.fromEntries(ENV_ALLOW.filter(key => process.env[key] !== undefined).map(key => [key, process.env[key]]));
   return Object.assign(env, {
     CI: '1',
     NODE_OPTIONS: `--require ${JSON.stringify(guard)}`,
@@ -91,20 +117,54 @@ for (const file of discovered) (isBunTest(file) ? bunFiles : nodeFiles).push(rel
 assertExplicitFiles(nodeFiles);
 assertExplicitFiles(bunFiles);
 
-const nodeArgs = nodeFiles.length ? ['--test', '--test-concurrency=1', ...nodeFiles] : [];
+const nodeArgs = nodeFiles.length ? ['--require', guard, '--test', '--test-concurrency=1', ...nodeFiles] : [];
 for (const arg of nodeArgs) {
   if (BARE_TESTS_DIR.test(arg)) throw new Error('Refusing to pass the tests directory to the Node test runner.');
 }
+const isolatedEnv = cleanEnv();
 
-const plan = { nodeArgs, nodeFiles, bunFiles };
+const plan = {
+  nodeArgs,
+  nodeFiles,
+  bunFiles,
+  nodeEnvKeys: Object.keys(isolatedEnv).sort(),
+  bunCandidates: verificationBunCandidates(),
+};
 if (process.argv.includes('--dry-run')) {
   process.stdout.write(`${JSON.stringify(plan, null, 2)}\n`);
   process.exit(0);
 }
 
+if (process.argv.includes('--check-isolation')) {
+  const script = [
+    'const fs = require("fs");',
+    'let fetchDenied = false;',
+    'try {',
+    '  const result = fetch("https://example.invalid");',
+    '  if (result && typeof result.then === "function") result.catch(() => {});',
+    '} catch (error) {',
+    '  fetchDenied = Boolean(error && String(error.message).includes("EXTERNAL_NETWORK_DISABLED_IN_PRIVATE_BUILD"));',
+    '}',
+    'const fixture = fs.readFileSync("package.json", "utf8");',
+    'process.stdout.write(JSON.stringify({',
+    '  credentialVisible: Object.hasOwn(process.env, "SOE_ISSUED_CREDENTIAL_PROBE"),',
+    '  fetchDenied,',
+    '  fixtureReadable: fixture.includes("society-of-explorers"),',
+    '}));',
+    'process.exit(0);',
+  ].join('');
+  const child = spawnSync(process.execPath, ['--require', guard, '-e', script], {
+    cwd: root,
+    env: isolatedEnv,
+    encoding: 'utf8',
+  });
+  process.stdout.write(child.stdout ?? '');
+  process.exit(child.status ?? 1);
+}
+
 let status = 0;
 if (nodeFiles.length) {
-  const code = await run(process.execPath, nodeArgs);
+  const code = await run(process.execPath, nodeArgs, isolatedEnv);
   if (code !== 0) status = code;
 }
 
