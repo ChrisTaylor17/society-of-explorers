@@ -38,10 +38,19 @@ export function createCouncilService(options: CouncilServiceOptions) {
     };
   }
 
+  async function readPost(postId: string) {
+    try {
+      return await posts.read(postId);
+    } catch (error) {
+      if (error instanceof CouncilError) throw error;
+      throw new CouncilError('council-quiet');
+    }
+  }
+
   return {
     async remarksFor(postId: string): Promise<CouncilSittingView | null> {
       if (!isUuid(postId)) return null;
-      const post = await posts.read(postId);
+      const post = await readPost(postId);
       if (!post) return null;
       const data = await store.read();
       const sitting = data.sittings.find((item) => item.postId === postId);
@@ -51,7 +60,7 @@ export function createCouncilService(options: CouncilServiceOptions) {
     async ask(input: { postId: string; askedById: string }): Promise<CouncilSittingView> {
       if (!isUuid(input.postId)) throw new CouncilError('not-found');
       if (!isUuid(input.askedById)) throw new CouncilError('need-profile');
-      const post = await posts.read(input.postId);
+      const post = await readPost(input.postId);
       if (!post) throw new CouncilError('not-found');
 
       return store.update((data) => {

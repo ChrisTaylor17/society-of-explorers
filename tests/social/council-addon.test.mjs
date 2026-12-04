@@ -190,6 +190,38 @@ test('a failed reading does not block a later reply, report, or post', async () 
   assert.equal(next.body, 'Posting still works.');
 });
 
+test('a failed note lookup stays on the note', async () => {
+  const social = room();
+  const ada = await social.createProfile({ displayName: 'Ada', handle: 'ada', bio: '' });
+  const note = await social.createPost({ token: ada.token, body: 'Still on the board.' });
+  const council = createCouncilService({
+    store: new MemoryCouncilStore(),
+    now: clock(),
+    posts: {
+      async read() {
+        throw new Error('the board could not be read');
+      },
+    },
+  });
+
+  await assert.rejects(
+    () => council.ask({ postId: note.id, askedById: ada.profile.id }),
+    (error) => code(error) === 'council-quiet',
+  );
+  await assert.rejects(
+    () => council.remarksFor(note.id),
+    (error) => code(error) === 'council-quiet',
+  );
+  assert.equal(
+    councilRedirectPath(councilNoticeCode(new Error('the board could not be read')), note.id),
+    `/social/posts/${note.id}`,
+  );
+  assert.equal((await social.thread(note.id)).post.body, 'Still on the board.');
+  assert.equal((await social.feed()).map((post) => post.id).join(','), note.id);
+  await social.createReply({ token: ada.token, postId: note.id, body: 'The reply still posts.' });
+  assert.equal((await social.thread(note.id)).replies.length, 1);
+});
+
 test('a missing or hidden note gets no reading', async () => {
   const social = room();
   const ada = await social.createProfile({ displayName: 'Ada', handle: 'ada', bio: '' });

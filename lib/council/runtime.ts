@@ -6,13 +6,9 @@ const service = createCouncilService({
   store: new FileCouncilStore(resolveCouncilDataFile()),
   posts: {
     async read(postId: string) {
-      try {
-        const thread = await getSocialService().thread(postId);
-        if (!thread) return null;
-        return { body: thread.post.body };
-      } catch {
-        return null;
-      }
+      const thread = await getSocialService().thread(postId);
+      if (!thread) return null;
+      return { body: thread.post.body };
     },
   },
 });

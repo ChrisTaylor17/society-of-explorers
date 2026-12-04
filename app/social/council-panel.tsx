@@ -53,7 +53,7 @@ export async function CouncilPanel({
             </article>
           ))
         : null}
-      {sitting ? null : signedIn ? (
+      {unavailable || sitting ? null : signedIn ? (
         <form className={styles.form} method="post" action={`/api/social/posts/${postId}/council`}>
           <button className={styles.secondary} type="submit">
             Ask the Council
