@@ -1,8 +1,11 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
+import { Suspense } from 'react';
+import { isCouncilAddonEnabled } from '@/lib/council/flag';
 import { getSocialService, getViewer } from '@/lib/social/runtime';
 import { isUuid } from '@/lib/social/session';
+import { CouncilPanel } from '../../council-panel';
 import styles from '../../social.module.css';
 import { Notice, ReplyCard, ReportForm } from '../../ui';
 
@@ -77,6 +80,12 @@ export default async function SocialPostPage({
       )}
 
       {viewer && !mine ? <ReportForm targetType="post" targetId={thread.post.id} heading="Report this note" /> : null}
+
+      {isCouncilAddonEnabled() ? (
+        <Suspense fallback={null}>
+          <CouncilPanel postId={thread.post.id} signedIn={Boolean(viewer)} notice={notice} />
+        </Suspense>
+      ) : null}
     </>
   );
 }

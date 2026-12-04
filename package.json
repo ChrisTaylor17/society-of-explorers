@@ -78,6 +78,7 @@
     "test:growth": "node scripts/run-tests.mjs --groups=growth",
     "test": "node scripts/run-tests.mjs",
     "test:social": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --import ./tests/social/register.mjs --test tests/social/social-app.test.mjs",
+    "test:council": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --import ./tests/social/register.mjs --test tests/social/council-addon.test.mjs",
     "funnel:summary": "node scripts/soe-funnel-summary.mjs",
     "test:web": "node scripts/run-tests.mjs --groups=web",
     "test:platforms": "node scripts/run-tests.mjs --groups=platforms",
