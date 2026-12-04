@@ -44,7 +44,9 @@ Checks:
 ```sh
 npm run build   # production build and type check
 npm run lint
-npm test        # security and growth suites
+npm test              # Node test files under tests/, each path passed explicitly
+npm run test:security # security suite
+npm run test:growth   # growth suite
 ```
 
 ## Project layout
