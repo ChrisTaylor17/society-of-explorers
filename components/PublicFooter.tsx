@@ -9,7 +9,7 @@ export default function PublicFooter() {
       <div style={{ maxWidth: '900px', margin: '0 auto', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '1.5rem' }}>
         <div style={{ fontFamily: 'Cinzel, serif', fontSize: '10px', letterSpacing: '0.15em', color: gold }}>SOCIETY OF EXPLORERS</div>
         <div style={{ display: 'flex', gap: '1.5rem', flexWrap: 'wrap' }}>
-          {[{ l: 'About', h: '/soe' }, { l: 'Fellowship', h: '/fellowship' }, { l: 'Reading', h: '/great-books' }, { l: 'Salons', h: '/salons/pilot' }].map(lk => (
+          {[{ l: 'About', h: '/soe' }, { l: 'Fellowship', h: '/fellowship' }, { l: 'Reading', h: '/great-books' }, { l: 'Salons', h: '/salons/pilot' }, { l: 'Model Lab', h: '/open-model-lab' }].map(lk => (
             <a key={lk.h} href={lk.h} style={{ fontFamily: 'Cinzel, serif', fontSize: '10px', letterSpacing: '0.15em', color: muted, textDecoration: 'none' }}>{lk.l.toUpperCase()}</a>
           ))}
           <a href={PRIVACY_POLICY_PATH} style={{ color: muted }}>Privacy policy</a>
